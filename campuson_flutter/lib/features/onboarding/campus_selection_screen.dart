@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../shared/design_system/app_colors.dart';
 import '../../shared/providers/client_provider.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class CampusSelectionScreen extends ConsumerStatefulWidget {
   const CampusSelectionScreen({super.key});
@@ -105,13 +106,18 @@ class _CampusSelectionScreenState extends ConsumerState<CampusSelectionScreen> {
       appBar: AppBar(title: const Text('Verify Campus Membership')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+          : Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(
+                  AppBreakpoints.isDesktop(context) ? 32 : 20,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                     Text(
                       'Select your campus',
                       style: Theme.of(context).textTheme.titleMedium,
@@ -224,23 +230,27 @@ class _CampusSelectionScreenState extends ConsumerState<CampusSelectionScreen> {
                       ),
                     ],
                     const SizedBox(height: 22),
-                    FilledButton(
-                      onPressed: _submitting ? null : _submit,
-                      child: _submitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text('Verify & Enter Campus'),
+                    ResponsiveActionButton(
+                      child: FilledButton(
+                        onPressed: _submitting ? null : _submit,
+                        child: _submitting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text('Verify & Enter Campus'),
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
+          ),
+        ),
     );
   }
 }

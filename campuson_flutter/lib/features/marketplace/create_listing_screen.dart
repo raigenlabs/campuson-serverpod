@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../shared/providers/client_provider.dart';
 import '../../shared/utilities/formatters.dart';
 import '../../shared/widgets/image_upload_field.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class CreateListingScreen extends ConsumerStatefulWidget {
   const CreateListingScreen({super.key});
@@ -74,9 +75,11 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Create Listing')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Form(
+      body: ResponsivePageContainer(
+        maxWidth: 680,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppBreakpoints.isDesktop(context) ? 24 : 20),
+          child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -206,20 +209,23 @@ class _CreateListingScreenState extends ConsumerState<CreateListingScreen> {
                 ),
               ],
               const SizedBox(height: 22),
-              FilledButton(
-                onPressed: _submitting ? null : _submit,
-                child: _submitting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Publish Listing'),
+              ResponsiveActionButton(
+                child: FilledButton(
+                  onPressed: _submitting ? null : _submit,
+                  child: _submitting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Publish Listing'),
+                ),
               ),
             ],
+          ),
           ),
         ),
       ),

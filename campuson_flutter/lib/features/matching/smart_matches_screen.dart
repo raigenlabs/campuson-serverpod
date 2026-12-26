@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../shared/providers/client_provider.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/responsive_layout.dart';
 import '../../shared/widgets/smart_match_card.dart';
 
 class SmartMatchesScreen extends ConsumerStatefulWidget {
@@ -71,66 +72,107 @@ class _SmartMatchesScreenState extends ConsumerState<SmartMatchesScreen> {
                     )
                   : RefreshIndicator(
                       onRefresh: _load,
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: [
-                          if (_incoming.isNotEmpty) ...[
-                            Text(
-                              'Students Who Need Your Items',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 10),
-                            ..._incoming.map(
-                              (m) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: SmartMatchCard(
-                                  details: m,
-                                  currentStudentId: myId,
-                                  onTapRequest: () =>
-                                      context.push('/requests/${m.request.id}'),
-                                  onOpenChat: m.match.conversationId != null
-                                      ? () => context.push(
-                                            '/messages/${m.match.conversationId}',
-                                          )
-                                      : null,
-                                  onAccept:
-                                      m.match.status == MatchStatus.suggested
-                                          ? () async {
-                                              final api = ref.read(
-                                                serverpodClientProvider,
-                                              );
-                                              final updated = await api.matching
-                                                  .acceptMatch(m.match.id!);
-                                              ref.invalidate(dashboardProvider);
-                                              await _load();
-                                              if (context.mounted &&
-                                                  updated.match
-                                                          .conversationId !=
-                                                      null) {
-                                                context.push(
-                                                  '/messages/${updated.match.conversationId}',
-                                                );
-                                              }
-                                            }
-                                          : null,
-                                  onDecline:
-                                      m.match.status == MatchStatus.suggested
-                                          ? () async {
-                                              final api = ref.read(
-                                                serverpodClientProvider,
-                                              );
-                                              await api.matching
-                                                  .declineMatch(m.match.id!);
-                                              await _load();
-                                            }
-                                          : null,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
+                      child: ResponsivePageContainer(
+                        maxWidth: 1200,
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isGrid = constraints.maxWidth >= 840;
+                            if (!isGrid) {
+                              return ListView(
+                                padding: const EdgeInsets.all(16),
+                                children: [
+                                  if (_incoming.isNotEmpty) ...[
+                                    Text(
+                                      'Students Who Need Your Items',
+                                      style:
+                                          Theme.of(context).textTheme.titleLarge,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    ..._incoming.map(
+                                      (m) => Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 12),
+                                        child: _buildMatchCard(
+                                          context,
+                                          m,
+                                          myId,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              );
+                            }
+
+                            return ListView(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              children: [
+                                if (_incoming.isNotEmpty) ...[
+                                  Text(
+                                    'Students Who Need Your Items',
+                                    style:
+                                        Theme.of(context).textTheme.titleLarge,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  GridView.builder(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 14,
+                                      crossAxisSpacing: 14,
+                                      mainAxisExtent: 280,
+                                    ),
+                                    itemCount: _incoming.length,
+                                    itemBuilder: (context, i) =>
+                                        _buildMatchCard(
+                                      context,
+                                      _incoming[i],
+                                      myId,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
                       ),
                     ),
+    );
+  }
+
+  Widget _buildMatchCard(
+    BuildContext context,
+    MatchWithDetails m,
+    int myId,
+  ) {
+    return SmartMatchCard(
+      details: m,
+      currentStudentId: myId,
+      onTapRequest: () => context.push('/requests/${m.request.id}'),
+      onOpenChat: m.match.conversationId != null
+          ? () => context.push('/messages/${m.match.conversationId}')
+          : null,
+      onAccept: m.match.status == MatchStatus.suggested
+          ? () async {
+              final api = ref.read(serverpodClientProvider);
+              final updated = await api.matching.acceptMatch(m.match.id!);
+              ref.invalidate(dashboardProvider);
+              await _load();
+              if (context.mounted && updated.match.conversationId != null) {
+                context.push('/messages/${updated.match.conversationId}');
+              }
+            }
+          : null,
+      onDecline: m.match.status == MatchStatus.suggested
+          ? () async {
+              final api = ref.read(serverpodClientProvider);
+              await api.matching.declineMatch(m.match.id!);
+              await _load();
+            }
+          : null,
     );
   }
 }

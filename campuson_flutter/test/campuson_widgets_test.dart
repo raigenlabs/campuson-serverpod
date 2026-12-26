@@ -1,10 +1,13 @@
+import 'package:campuson/features/onboarding/onboarding_screen.dart';
 import 'package:campuson/shared/design_system/app_theme.dart';
 import 'package:campuson/shared/widgets/countdown_badge.dart';
 import 'package:campuson/shared/widgets/empty_state.dart';
 import 'package:campuson/shared/widgets/marketplace_card.dart';
+import 'package:campuson/shared/widgets/responsive_layout.dart';
 import 'package:campuson/shared/widgets/smart_match_card.dart';
 import 'package:campuson_client/campuson_client.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -192,5 +195,58 @@ void main() {
     expect(find.text('₹1200'), findsOneWidget);
     await tester.tap(find.text('Create'));
     expect(actionCalled, isTrue);
+  });
+
+  test('responsiveColumnCount scales across mobile, tablet, and desktop', () {
+    expect(responsiveColumnCount(375), 1);
+    expect(responsiveColumnCount(390), 1);
+    expect(responsiveColumnCount(430), 1);
+    expect(responsiveColumnCount(768), 2);
+    expect(responsiveColumnCount(1024), 3);
+    expect(responsiveColumnCount(1280), 4);
+    expect(responsiveColumnCount(1440, largeDesktop: 5), 5);
+    expect(responsiveColumnCount(1920, largeDesktop: 5), 5);
+  });
+
+  testWidgets('OnboardingScreen constrains button width on 1440px desktop', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const OnboardingScreen(),
+        ),
+      ),
+    );
+
+    final buttonSize = tester.getSize(find.widgetWithText(FilledButton, 'Get Started'));
+    expect(buttonSize.width, lessThan(260));
+    expect(find.text('Built for Verified Campuses'), findsOneWidget);
+  });
+
+  testWidgets('OnboardingScreen preserves full-width button on 375px mobile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const OnboardingScreen(),
+        ),
+      ),
+    );
+
+    final buttonSize = tester.getSize(find.widgetWithText(FilledButton, 'Get Started'));
+    expect(buttonSize.width, greaterThan(300));
+    expect(find.text('Built for Verified Campuses'), findsNothing);
   });
 }

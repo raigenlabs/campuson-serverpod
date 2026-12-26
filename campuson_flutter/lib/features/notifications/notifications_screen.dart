@@ -7,6 +7,7 @@ import '../../shared/design_system/app_colors.dart';
 import '../../shared/providers/client_provider.dart';
 import '../../shared/utilities/formatters.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -54,9 +55,13 @@ class NotificationsScreen extends ConsumerWidget {
               ref.invalidate(notificationsProvider);
               await ref.read(notificationsProvider.future);
             },
-            child: ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: items.length,
+            child: ResponsivePageContainer(
+              maxWidth: 760,
+              child: ListView.separated(
+                padding: EdgeInsets.all(
+                  AppBreakpoints.isDesktop(context) ? 24 : 16,
+                ),
+                itemCount: items.length,
               separatorBuilder: (_, __) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final n = items[index];
@@ -106,6 +111,7 @@ class NotificationsScreen extends ConsumerWidget {
                   ),
                 );
               },
+              ),
             ),
           );
         },

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../shared/providers/client_provider.dart';
 import '../../shared/widgets/image_upload_field.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -68,9 +69,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Profile')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Form(
+      body: ResponsivePageContainer(
+        maxWidth: 640,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppBreakpoints.isDesktop(context) ? 24 : 20),
+          child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -110,11 +113,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 decoration: const InputDecoration(labelText: 'Bio'),
               ),
               const SizedBox(height: 22),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: Text(_saving ? 'Saving...' : 'Save Changes'),
+              ResponsiveActionButton(
+                child: FilledButton(
+                  onPressed: _saving ? null : _save,
+                  child: Text(_saving ? 'Saving...' : 'Save Changes'),
+                ),
               ),
             ],
+          ),
           ),
         ),
       ),

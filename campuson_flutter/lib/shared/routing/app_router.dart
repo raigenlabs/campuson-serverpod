@@ -25,7 +25,9 @@ import '../../features/requests/create_request_screen.dart';
 import '../../features/requests/request_details_screen.dart';
 import '../../features/requests/requests_feed_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../design_system/app_colors.dart';
 import '../providers/client_provider.dart';
+import '../widgets/responsive_layout.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -149,46 +151,40 @@ class _MainShell extends ConsumerWidget {
   }
 
   void _showCreateSheet(BuildContext context) {
+    final isDesktop = AppBreakpoints.isDesktop(context);
+    if (isDesktop) {
+      showDialog(
+        context: context,
+        builder: (ctx) => Dialog(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: _CreateActionMenu(parentContext: context, modalContext: ctx),
+          ),
+        ),
+      );
+      return;
+    }
     showModalBottomSheet(
       context: context,
       builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.bolt_rounded),
-                title: const Text('New Flash Request'),
-                subtitle: const Text('Describe what you need and get Smart Matches'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  context.push('/requests/create');
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.storefront_outlined),
-                title: const Text('New Marketplace Listing'),
-                subtitle: const Text('Sell, lend, or give away an item on campus'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  context.push('/marketplace/create');
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.manage_search_rounded),
-                title: const Text('Report Lost or Found'),
-                subtitle: const Text('Help reunite lost campus items'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  context.push('/lost-found');
-                },
-              ),
-            ],
-          ),
-        ),
+        child: _CreateActionMenu(parentContext: context, modalContext: ctx),
       ),
     );
+  }
+
+  void _onNavigate(BuildContext context, int idx) {
+    switch (idx) {
+      case 0:
+        context.go('/home');
+      case 1:
+        context.go('/requests');
+      case 2:
+        context.go('/marketplace');
+      case 3:
+        context.go('/messages');
+      case 4:
+        context.go('/profile');
+    }
   }
 
   @override
@@ -197,6 +193,105 @@ class _MainShell extends ConsumerWidget {
     final currentIndex = _indexForLocation(loc);
     final unreadMsgs =
         ref.watch(dashboardProvider).valueOrNull?.unreadMessagesCount ?? 0;
+    final isDesktop = AppBreakpoints.isDesktop(context);
+
+    if (isDesktop) {
+      final isExtended = MediaQuery.sizeOf(context).width >= 1200;
+      return Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              extended: isExtended,
+              minWidth: 76,
+              minExtendedWidth: 210,
+              selectedIndex: currentIndex,
+              onDestinationSelected: (idx) => _onNavigate(context, idx),
+              leading: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 16, 12, 20),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppColors.indigo,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.bolt_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        if (isExtended) ...[
+                          const SizedBox(width: 10),
+                          Text(
+                            'CampusOn',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    if (isExtended)
+                      SizedBox(
+                        width: 184,
+                        child: FilledButton.icon(
+                          onPressed: () => _showCreateSheet(context),
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Create'),
+                        ),
+                      )
+                    else
+                      FloatingActionButton.small(
+                        heroTag: 'rail_create',
+                        onPressed: () => _showCreateSheet(context),
+                        child: const Icon(Icons.add_rounded),
+                      ),
+                  ],
+                ),
+              ),
+              destinations: [
+                const NavigationRailDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home_rounded),
+                  label: Text('Home'),
+                ),
+                const NavigationRailDestination(
+                  icon: Icon(Icons.bolt_outlined),
+                  selectedIcon: Icon(Icons.bolt_rounded),
+                  label: Text('Requests'),
+                ),
+                const NavigationRailDestination(
+                  icon: Icon(Icons.storefront_outlined),
+                  selectedIcon: Icon(Icons.storefront_rounded),
+                  label: Text('Marketplace'),
+                ),
+                NavigationRailDestination(
+                  icon: Badge(
+                    isLabelVisible: unreadMsgs > 0,
+                    label: Text('$unreadMsgs'),
+                    child: const Icon(Icons.chat_bubble_outline_rounded),
+                  ),
+                  selectedIcon: const Icon(Icons.chat_bubble_rounded),
+                  label: const Text('Messages'),
+                ),
+                const NavigationRailDestination(
+                  icon: Icon(Icons.person_outline_rounded),
+                  selectedIcon: Icon(Icons.person_rounded),
+                  label: Text('Profile'),
+                ),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: child),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       body: child,
@@ -206,20 +301,7 @@ class _MainShell extends ConsumerWidget {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: currentIndex,
-        onDestinationSelected: (idx) {
-          switch (idx) {
-            case 0:
-              context.go('/home');
-            case 1:
-              context.go('/requests');
-            case 2:
-              context.go('/marketplace');
-            case 3:
-              context.go('/messages');
-            case 4:
-              context.go('/profile');
-          }
-        },
+        onDestinationSelected: (idx) => _onNavigate(context, idx),
         destinations: [
           const NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -249,6 +331,55 @@ class _MainShell extends ConsumerWidget {
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
             label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CreateActionMenu extends StatelessWidget {
+  const _CreateActionMenu({
+    required this.parentContext,
+    required this.modalContext,
+  });
+
+  final BuildContext parentContext;
+  final BuildContext modalContext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.bolt_rounded),
+            title: const Text('New Flash Request'),
+            subtitle: const Text('Describe what you need and get Smart Matches'),
+            onTap: () {
+              Navigator.pop(modalContext);
+              parentContext.push('/requests/create');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.storefront_outlined),
+            title: const Text('New Marketplace Listing'),
+            subtitle: const Text('Sell, lend, or give away an item on campus'),
+            onTap: () {
+              Navigator.pop(modalContext);
+              parentContext.push('/marketplace/create');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.manage_search_rounded),
+            title: const Text('Report Lost or Found'),
+            subtitle: const Text('Help reunite lost campus items'),
+            onTap: () {
+              Navigator.pop(modalContext);
+              parentContext.push('/lost-found');
+            },
           ),
         ],
       ),

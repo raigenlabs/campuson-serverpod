@@ -7,6 +7,7 @@ import '../../shared/providers/client_provider.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/marketplace_card.dart';
 import '../../shared/widgets/request_card.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class MyActivityScreen extends ConsumerStatefulWidget {
   const MyActivityScreen({super.key});
@@ -83,46 +84,110 @@ class _MyActivityScreenState extends ConsumerState<MyActivityScreen> {
                     actionLabel: 'Retry',
                     onAction: _load,
                   )
-                : TabBarView(
-                    children: [
-                      _requests.isEmpty
-                          ? const EmptyStateView(
-                              icon: Icons.bolt_rounded,
-                              title: 'No requests yet',
-                              subtitle: 'Your Flash Requests will appear here.',
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: _requests.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (ctx, i) => RequestCard(
-                                item: _requests[i],
-                                onTap: () => ctx.push(
-                                  '/requests/${_requests[i].request.id}',
-                                ),
-                              ),
-                            ),
-                      _offers.isEmpty
-                          ? const EmptyStateView(
-                              icon: Icons.storefront_outlined,
-                              title: 'No listings yet',
-                              subtitle:
-                                  'Items you sell or lend will appear here.',
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: _offers.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (ctx, i) => MarketplaceCard(
-                                item: _offers[i],
-                                onTap: () => ctx.push(
-                                  '/marketplace/${_offers[i].offer.id}',
-                                ),
-                              ),
-                            ),
-                    ],
+                : ResponsivePageContainer(
+                    maxWidth: 1200,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final reqCols = responsiveColumnCount(
+                          constraints.maxWidth,
+                          mobile: 1,
+                          tablet: 2,
+                          smallDesktop: 2,
+                          standardDesktop: 3,
+                          largeDesktop: 3,
+                        );
+                        final marketCols = responsiveColumnCount(
+                          constraints.maxWidth,
+                          mobile: 1,
+                          tablet: 2,
+                          smallDesktop: 3,
+                          standardDesktop: 4,
+                          largeDesktop: 4,
+                        );
+                        return TabBarView(
+                          children: [
+                            _requests.isEmpty
+                                ? const EmptyStateView(
+                                    icon: Icons.bolt_rounded,
+                                    title: 'No requests yet',
+                                    subtitle:
+                                        'Your Flash Requests will appear here.',
+                                  )
+                                : reqCols == 1
+                                    ? ListView.separated(
+                                        padding: const EdgeInsets.all(16),
+                                        itemCount: _requests.length,
+                                        separatorBuilder: (_, __) =>
+                                            const SizedBox(height: 12),
+                                        itemBuilder: (ctx, i) => RequestCard(
+                                          item: _requests[i],
+                                          onTap: () => ctx.push(
+                                            '/requests/${_requests[i].request.id}',
+                                          ),
+                                        ),
+                                      )
+                                    : GridView.builder(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 16,
+                                        ),
+                                        gridDelegate:
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: reqCols,
+                                          mainAxisSpacing: 14,
+                                          crossAxisSpacing: 14,
+                                          mainAxisExtent: 172,
+                                        ),
+                                        itemCount: _requests.length,
+                                        itemBuilder: (ctx, i) => RequestCard(
+                                          item: _requests[i],
+                                          onTap: () => ctx.push(
+                                            '/requests/${_requests[i].request.id}',
+                                          ),
+                                        ),
+                                      ),
+                            _offers.isEmpty
+                                ? const EmptyStateView(
+                                    icon: Icons.storefront_outlined,
+                                    title: 'No listings yet',
+                                    subtitle:
+                                        'Items you sell or lend will appear here.',
+                                  )
+                                : marketCols == 1
+                                    ? ListView.separated(
+                                        padding: const EdgeInsets.all(16),
+                                        itemCount: _offers.length,
+                                        separatorBuilder: (_, __) =>
+                                            const SizedBox(height: 12),
+                                        itemBuilder: (ctx, i) => MarketplaceCard(
+                                          item: _offers[i],
+                                          onTap: () => ctx.push(
+                                            '/marketplace/${_offers[i].offer.id}',
+                                          ),
+                                        ),
+                                      )
+                                    : GridView.builder(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 16,
+                                        ),
+                                        gridDelegate:
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: marketCols,
+                                          mainAxisSpacing: 14,
+                                          crossAxisSpacing: 14,
+                                          mainAxisExtent: 240,
+                                        ),
+                                        itemCount: _offers.length,
+                                        itemBuilder: (ctx, i) => MarketplaceCard(
+                                          item: _offers[i],
+                                          onTap: () => ctx.push(
+                                            '/marketplace/${_offers[i].offer.id}',
+                                          ),
+                                        ),
+                                      ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/providers/client_provider.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -13,9 +14,11 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
+      body: ResponsivePageContainer(
+        maxWidth: 640,
+        child: ListView(
+          padding: EdgeInsets.all(AppBreakpoints.isDesktop(context) ? 24 : 16),
+          children: [
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -65,6 +68,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

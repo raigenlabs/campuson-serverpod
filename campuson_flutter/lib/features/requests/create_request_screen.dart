@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../shared/design_system/app_colors.dart';
 import '../../shared/providers/client_provider.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class CreateRequestScreen extends ConsumerStatefulWidget {
   const CreateRequestScreen({super.key});
@@ -50,11 +51,13 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('New Flash Request')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      body: ResponsivePageContainer(
+        maxWidth: 680,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppBreakpoints.isDesktop(context) ? 24 : 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -131,21 +134,24 @@ class _CreateRequestScreenState extends ConsumerState<CreateRequestScreen> {
               ),
             ],
             const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: _parsing ? null : _understandAndReview,
-              icon: _parsing
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.auto_awesome_rounded),
-              label: Text(_parsing ? 'Understanding...' : 'Understand Request'),
+            ResponsiveActionButton(
+              child: FilledButton.icon(
+                onPressed: _parsing ? null : _understandAndReview,
+                icon: _parsing
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.auto_awesome_rounded),
+                label: Text(_parsing ? 'Understanding...' : 'Understand Request'),
+              ),
             ),
           ],
+        ),
         ),
       ),
     );

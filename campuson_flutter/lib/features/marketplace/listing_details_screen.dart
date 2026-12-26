@@ -8,6 +8,7 @@ import '../../shared/design_system/app_theme.dart';
 import '../../shared/providers/client_provider.dart';
 import '../../shared/utilities/formatters.dart';
 import '../../shared/widgets/campus_avatar.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class ListingDetailsScreen extends ConsumerStatefulWidget {
   const ListingDetailsScreen({super.key, required this.offerId});
@@ -102,9 +103,13 @@ class _ListingDetailsScreenState extends ConsumerState<ListingDetailsScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _error != null
               ? Center(child: Text(_error!))
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
+              : ResponsivePageContainer(
+                  maxWidth: 820,
+                  child: ListView(
+                    padding: EdgeInsets.all(
+                      AppBreakpoints.isDesktop(context) ? 24 : 16,
+                    ),
+                    children: [
                     if (_item!.offer.imageUrl != null &&
                         _item!.offer.imageUrl!.isNotEmpty) ...[
                       ClipRRect(
@@ -194,8 +199,7 @@ class _ListingDetailsScreenState extends ConsumerState<ListingDetailsScreen> {
                             ),
                             const SizedBox(height: 18),
                             if (myProfile?.id == _item!.owner.id)
-                              SizedBox(
-                                width: double.infinity,
+                              ResponsiveActionButton(
                                 child: OutlinedButton(
                                   onPressed: (_busy ||
                                           _item!.offer.status !=
@@ -210,8 +214,7 @@ class _ListingDetailsScreenState extends ConsumerState<ListingDetailsScreen> {
                                 ),
                               )
                             else
-                              SizedBox(
-                                width: double.infinity,
+                              ResponsiveActionButton(
                                 child: FilledButton.icon(
                                   onPressed: _busy ? null : _contactOwner,
                                   icon: const Icon(Icons.chat_bubble_outline),
@@ -225,6 +228,7 @@ class _ListingDetailsScreenState extends ConsumerState<ListingDetailsScreen> {
                       ),
                     ),
                   ],
+                  ),
                 ),
     );
   }

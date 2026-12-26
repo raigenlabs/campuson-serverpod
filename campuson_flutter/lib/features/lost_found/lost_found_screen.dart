@@ -8,6 +8,7 @@ import '../../shared/providers/client_provider.dart';
 import '../../shared/utilities/formatters.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/image_upload_field.dart';
+import '../../shared/widgets/responsive_layout.dart';
 
 class LostFoundScreen extends ConsumerStatefulWidget {
   const LostFoundScreen({super.key});
@@ -62,6 +63,7 @@ class _LostFoundScreenState extends ConsumerState<LostFoundScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 540),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
           padding: EdgeInsets.fromLTRB(
@@ -153,6 +155,7 @@ class _LostFoundScreenState extends ConsumerState<LostFoundScreen> {
     if (!mounted) return;
     await showModalBottomSheet(
       context: context,
+      constraints: const BoxConstraints(maxWidth: 540),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(20),
         child: matches.isEmpty
@@ -204,166 +207,204 @@ class _LostFoundScreenState extends ConsumerState<LostFoundScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: SegmentedButton<LostFoundType?>(
-              segments: const [
-                ButtonSegment(value: null, label: Text('All')),
-                ButtonSegment(value: LostFoundType.lost, label: Text('Lost')),
-                ButtonSegment(value: LostFoundType.found, label: Text('Found')),
-              ],
-              selected: {_filterType},
-              onSelectionChanged: (s) {
-                setState(() => _filterType = s.first);
-                _load();
-              },
+      body: ResponsivePageContainer(
+        maxWidth: 1200,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppBreakpoints.isDesktop(context) ? 0 : 16,
+                8,
+                AppBreakpoints.isDesktop(context) ? 0 : 16,
+                8,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: SegmentedButton<LostFoundType?>(
+                  segments: const [
+                    ButtonSegment(value: null, label: Text('All')),
+                    ButtonSegment(
+                      value: LostFoundType.lost,
+                      label: Text('Lost'),
+                    ),
+                    ButtonSegment(
+                      value: LostFoundType.found,
+                      label: Text('Found'),
+                    ),
+                  ],
+                  selected: {_filterType},
+                  onSelectionChanged: (s) {
+                    setState(() => _filterType = s.first);
+                    _load();
+                  },
+                ),
+              ),
             ),
-          ),
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _error != null
-                    ? EmptyStateView(
-                        icon: Icons.error_outline,
-                        title: 'Error',
-                        subtitle: _error!,
-                        actionLabel: 'Retry',
-                        onAction: _load,
-                      )
-                    : _posts.isEmpty
-                        ? EmptyStateView(
-                            icon: Icons.manage_search_rounded,
-                            title: 'No Lost & Found reports',
-                            subtitle:
-                                'Report a lost or found item and CampusOn will match reports automatically.',
-                            actionLabel: 'Post Report',
-                            onAction: _showCreateDialog,
-                          )
-                        : RefreshIndicator(
-                            onRefresh: _load,
-                            child: ListView.separated(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: _posts.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) {
-                                final p = _posts[index];
-                                final isLost = p.type == LostFoundType.lost;
-                                return Card(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(14),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 4,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: isLost
-                                                    ? AppColors.urgencyOrangeSoft
-                                                    : AppColors.emeraldSoft,
-                                                borderRadius:
-                                                    BorderRadius.circular(6),
-                                              ),
-                                              child: Text(
-                                                isLost ? 'LOST' : 'FOUND',
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: isLost
-                                                      ? AppColors.urgencyOrange
-                                                      : AppColors.emerald,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              AppFormatters.relativeTime(
-                                                p.occurredAt,
-                                              ),
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(fontSize: 12),
-                                            ),
-                                            const Spacer(),
-                                            Text(
-                                              p.status.name.toUpperCase(),
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .labelMedium,
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          p.title,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(p.description),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          'Location: ${p.location}',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium,
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Row(
-                                          children: [
-                                            OutlinedButton.icon(
-                                              onPressed: () => _showMatches(p),
-                                              icon: const Icon(
-                                                Icons.auto_awesome_rounded,
-                                                size: 16,
-                                              ),
-                                              label: const Text('Find Matches'),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            if (p.creatorId != myId)
-                                              FilledButton.tonal(
-                                                onPressed: () async {
-                                                  final api = ref.read(
-                                                    serverpodClientProvider,
-                                                  );
-                                                  final conv = await api
-                                                      .messaging
-                                                      .openConversation(
-                                                    otherStudentId: p.creatorId,
-                                                    contextType: 'lostFound',
-                                                    contextEntityId: p.id,
-                                                    contextTitle: p.title,
-                                                  );
-                                                  if (mounted) {
-                                                    context.push(
-                                                      '/messages/${conv.conversation.id}',
-                                                    );
-                                                  }
-                                                },
-                                                child: const Text('Message'),
-                                              ),
-                                          ],
-                                        ),
-                                      ],
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                      ? EmptyStateView(
+                          icon: Icons.error_outline,
+                          title: 'Error',
+                          subtitle: _error!,
+                          actionLabel: 'Retry',
+                          onAction: _load,
+                        )
+                      : _posts.isEmpty
+                          ? EmptyStateView(
+                              icon: Icons.manage_search_rounded,
+                              title: 'No Lost & Found reports',
+                              subtitle:
+                                  'Report a lost or found item and CampusOn will match reports automatically.',
+                              actionLabel: 'Post Report',
+                              onAction: _showCreateDialog,
+                            )
+                          : RefreshIndicator(
+                              onRefresh: _load,
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final isGrid = constraints.maxWidth >= 760;
+                                  if (!isGrid) {
+                                    return ListView.separated(
+                                      padding: const EdgeInsets.all(16),
+                                      itemCount: _posts.length,
+                                      separatorBuilder: (_, __) =>
+                                          const SizedBox(height: 12),
+                                      itemBuilder: (context, index) =>
+                                          _buildPostCard(
+                                        context,
+                                        _posts[index],
+                                        myId,
+                                      ),
+                                    );
+                                  }
+                                  return GridView.builder(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
                                     ),
-                                  ),
-                                );
-                              },
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 14,
+                                      crossAxisSpacing: 14,
+                                      mainAxisExtent: 204,
+                                    ),
+                                    itemCount: _posts.length,
+                                    itemBuilder: (context, index) =>
+                                        _buildPostCard(
+                                      context,
+                                      _posts[index],
+                                      myId,
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-          ),
-        ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPostCard(BuildContext context, LostFoundPost p, int? myId) {
+    final isLost = p.type == LostFoundType.lost;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isLost
+                        ? AppColors.urgencyOrangeSoft
+                        : AppColors.emeraldSoft,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    isLost ? 'LOST' : 'FOUND',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: isLost
+                          ? AppColors.urgencyOrange
+                          : AppColors.emerald,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  AppFormatters.relativeTime(p.occurredAt),
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(fontSize: 12),
+                ),
+                const Spacer(),
+                Text(
+                  p.status.name.toUpperCase(),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              p.title,
+              style: Theme.of(context).textTheme.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              p.description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Location: ${p.location}',
+              style: Theme.of(context).textTheme.bodyMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const Spacer(),
+            Row(
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _showMatches(p),
+                  icon: const Icon(Icons.auto_awesome_rounded, size: 16),
+                  label: const Text('Find Matches'),
+                ),
+                const SizedBox(width: 8),
+                if (p.creatorId != myId)
+                  FilledButton.tonal(
+                    onPressed: () async {
+                      final api = ref.read(serverpodClientProvider);
+                      final conv = await api.messaging.openConversation(
+                        otherStudentId: p.creatorId,
+                        contextType: 'lostFound',
+                        contextEntityId: p.id,
+                        contextTitle: p.title,
+                      );
+                      if (mounted) {
+                        context.push('/messages/${conv.conversation.id}');
+                      }
+                    },
+                    child: const Text('Message'),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

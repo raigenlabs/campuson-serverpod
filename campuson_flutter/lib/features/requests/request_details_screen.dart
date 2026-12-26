@@ -8,6 +8,7 @@ import '../../shared/providers/client_provider.dart';
 import '../../shared/utilities/formatters.dart';
 import '../../shared/widgets/campus_avatar.dart';
 import '../../shared/widgets/countdown_badge.dart';
+import '../../shared/widgets/responsive_layout.dart';
 import '../../shared/widgets/smart_match_card.dart';
 
 class RequestDetailsScreen extends ConsumerStatefulWidget {
@@ -125,46 +126,123 @@ class _RequestDetailsScreenState extends ConsumerState<RequestDetailsScreen> {
               ? Center(child: Text(_error!))
               : RefreshIndicator(
                   onRefresh: _load,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      _buildHeaderCard(context, myProfile),
-                      const SizedBox(height: 20),
-                      Text(
-                        'Smart Campus Matches (${_matches.length})',
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 10),
-                      if (_matches.isEmpty)
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Text(
-                              'No matching offers found yet. We will notify you automatically if a student lists a matching item.',
-                              style: Theme.of(context).textTheme.bodyMedium,
+                  child: ResponsivePageContainer(
+                    maxWidth: 1200,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth >= 900) {
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  flex: 5,
+                                  child: _buildHeaderCard(context, myProfile),
+                                ),
+                                const SizedBox(width: 24),
+                                Expanded(
+                                  flex: 7,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Smart Campus Matches (${_matches.length})',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      if (_matches.isEmpty)
+                                        Card(
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(18),
+                                            child: Text(
+                                              'No matching offers found yet. We will notify you automatically if a student lists a matching item.',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium,
+                                            ),
+                                          ),
+                                        )
+                                      else
+                                        ..._matches.map(
+                                          (m) => Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 12,
+                                            ),
+                                            child: SmartMatchCard(
+                                              details: m,
+                                              currentStudentId:
+                                                  myProfile?.id ?? -1,
+                                              onAccept: (_busy ||
+                                                      m.match.status !=
+                                                          MatchStatus.suggested)
+                                                  ? null
+                                                  : () => _acceptMatch(m),
+                                              onOpenChat:
+                                                  m.match.conversationId != null
+                                                      ? () => context.push(
+                                                            '/messages/${m.match.conversationId}',
+                                                          )
+                                                      : null,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        )
-                      else
-                        ..._matches.map(
-                          (m) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: SmartMatchCard(
-                              details: m,
-                              currentStudentId: myProfile?.id ?? -1,
-                              onAccept: (_busy ||
-                                      m.match.status != MatchStatus.suggested)
-                                  ? null
-                                  : () => _acceptMatch(m),
-                              onOpenChat: m.match.conversationId != null
-                                  ? () => context.push(
-                                        '/messages/${m.match.conversationId}',
-                                      )
-                                  : null,
+                          );
+                        }
+
+                        return ListView(
+                          padding: const EdgeInsets.all(16),
+                          children: [
+                            _buildHeaderCard(context, myProfile),
+                            const SizedBox(height: 20),
+                            Text(
+                              'Smart Campus Matches (${_matches.length})',
+                              style: Theme.of(context).textTheme.titleLarge,
                             ),
-                          ),
-                        ),
-                    ],
+                            const SizedBox(height: 10),
+                            if (_matches.isEmpty)
+                              Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(18),
+                                  child: Text(
+                                    'No matching offers found yet. We will notify you automatically if a student lists a matching item.',
+                                    style:
+                                        Theme.of(context).textTheme.bodyMedium,
+                                  ),
+                                ),
+                              )
+                            else
+                              ..._matches.map(
+                                (m) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: SmartMatchCard(
+                                    details: m,
+                                    currentStudentId: myProfile?.id ?? -1,
+                                    onAccept: (_busy ||
+                                            m.match.status !=
+                                                MatchStatus.suggested)
+                                        ? null
+                                        : () => _acceptMatch(m),
+                                    onOpenChat: m.match.conversationId != null
+                                        ? () => context.push(
+                                              '/messages/${m.match.conversationId}',
+                                            )
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
     );
