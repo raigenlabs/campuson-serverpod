@@ -1,0 +1,8 @@
+### Smart match enriched with request, offer, and student details.
+class: MatchWithDetails
+fields:
+  match: CampusMatch
+  request: CampusRequest
+  offer: MarketplaceOffer
+  requester: PublicStudent
+  offerOwner: PublicStudent

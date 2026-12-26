@@ -1,0 +1,29 @@
+### A time-sensitive Flash Request posted by a verified student.
+class: CampusRequest
+table: campus_request
+fields:
+  campusId: int, relation(parent=campus)
+  creatorId: int, relation(parent=student_profile)
+  title: String
+  description: String
+  category: RequestCategory
+  intent: RequestIntent
+  itemKeywords: List<String>
+  location: String
+  urgency: UrgencyLevel
+  requiredBy: DateTime
+  returnBy: DateTime?
+  expiresAt: DateTime
+  imageUrl: String?
+  status: RequestStatus
+  acceptedMatchId: int?
+  isSeeded: bool, default=false
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  request_campus_status_exp_idx:
+    fields: campusId, status, expiresAt
+  request_creator_idx:
+    fields: creatorId
+  request_campus_cat_idx:
+    fields: campusId, category

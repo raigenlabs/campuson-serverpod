@@ -1,0 +1,6 @@
+enum: OfferType
+serialized: byName
+values:
+  - sell
+  - lend
+  - giveAway

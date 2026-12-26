@@ -1,0 +1,7 @@
+enum: OfferStatus
+serialized: byName
+values:
+  - available
+  - reserved
+  - completed
+  - archived

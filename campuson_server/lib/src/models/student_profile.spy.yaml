@@ -1,0 +1,22 @@
+### A student profile linked to an authenticated Serverpod user.
+class: StudentProfile
+table: student_profile
+fields:
+  authUserId: String
+  campusId: int?, relation(parent=campus)
+  email: String
+  name: String
+  department: String
+  year: int
+  bio: String?
+  avatarUrl: String?
+  completedExchanges: int, default=0
+  isDemoAccount: bool, default=false
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  student_auth_user_idx:
+    fields: authUserId
+    unique: true
+  student_campus_idx:
+    fields: campusId

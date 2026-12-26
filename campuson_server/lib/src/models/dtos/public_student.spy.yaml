@@ -1,0 +1,13 @@
+### Publicly safe student profile view (excludes private email/authUserId).
+class: PublicStudent
+fields:
+  id: int
+  campusId: int?
+  name: String
+  department: String
+  year: int
+  bio: String?
+  avatarUrl: String?
+  completedExchanges: int
+  isVerified: bool
+  isDemoAccount: bool

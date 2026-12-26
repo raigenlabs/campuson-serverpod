@@ -1,0 +1,14 @@
+### A verified college or university campus community.
+class: Campus
+table: campus
+fields:
+  name: String
+  shortName: String
+  city: String
+  approvedEmailDomains: List<String>
+  locations: List<String>
+  createdAt: DateTime
+indexes:
+  campus_short_name_idx:
+    fields: shortName
+    unique: true

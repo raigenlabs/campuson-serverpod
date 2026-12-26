@@ -1,0 +1,11 @@
+### Home dashboard payload with real campus-scoped data.
+class: DashboardSummary
+fields:
+  campus: Campus
+  profile: StudentProfile
+  urgentRequests: List<RequestWithCreator>
+  smartMatches: List<MatchWithDetails>
+  marketplaceHighlights: List<OfferWithOwner>
+  recentLostFound: List<LostFoundPost>
+  unreadNotificationsCount: int
+  unreadMessagesCount: int

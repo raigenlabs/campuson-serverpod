@@ -1,0 +1,9 @@
+### Real-time event broadcast over Serverpod streams.
+class: RealtimeEvent
+fields:
+  eventType: String
+  campusId: int
+  entityId: int
+  title: String
+  message: String
+  createdAt: DateTime

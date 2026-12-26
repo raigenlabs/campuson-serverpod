@@ -1,0 +1,16 @@
+### Persistent in-app notification for a student.
+class: CampusNotification
+table: campus_notification
+fields:
+  recipientId: int, relation(parent=student_profile)
+  campusId: int, relation(parent=campus)
+  type: NotificationType
+  title: String
+  body: String
+  relatedEntityType: String
+  relatedEntityId: int
+  isRead: bool, default=false
+  createdAt: DateTime
+indexes:
+  notif_recipient_read_idx:
+    fields: recipientId, isRead, createdAt

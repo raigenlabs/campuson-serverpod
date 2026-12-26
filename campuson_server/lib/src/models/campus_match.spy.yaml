@@ -1,0 +1,23 @@
+### A Smart Campus Match linking a CampusRequest to an eligible MarketplaceOffer.
+class: CampusMatch
+table: campus_match
+fields:
+  campusId: int, relation(parent=campus)
+  requestId: int, relation(parent=campus_request)
+  offerId: int, relation(parent=marketplace_offer)
+  offerOwnerId: int, relation(parent=student_profile)
+  requesterId: int, relation(parent=student_profile)
+  score: double
+  matchReasons: List<String>
+  status: MatchStatus
+  conversationId: int?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  match_request_offer_idx:
+    fields: requestId, offerId
+    unique: true
+  match_campus_requester_idx:
+    fields: campusId, requesterId
+  match_campus_owner_idx:
+    fields: campusId, offerOwnerId

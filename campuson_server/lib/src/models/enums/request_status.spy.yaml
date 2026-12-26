@@ -1,0 +1,9 @@
+enum: RequestStatus
+serialized: byName
+values:
+  - active
+  - matched
+  - inProgress
+  - fulfilled
+  - expired
+  - cancelled

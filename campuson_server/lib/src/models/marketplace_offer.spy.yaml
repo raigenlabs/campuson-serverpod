@@ -1,0 +1,26 @@
+### A marketplace listing or lendable resource offered by a student.
+class: MarketplaceOffer
+table: marketplace_offer
+fields:
+  campusId: int, relation(parent=campus)
+  ownerId: int, relation(parent=student_profile)
+  title: String
+  description: String
+  category: RequestCategory
+  offerType: OfferType
+  price: double?
+  condition: ItemCondition
+  location: String
+  keywords: List<String>
+  availableFrom: DateTime
+  availableUntil: DateTime?
+  imageUrl: String?
+  status: OfferStatus
+  isSeeded: bool, default=false
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  offer_campus_status_cat_idx:
+    fields: campusId, status, category
+  offer_owner_idx:
+    fields: ownerId

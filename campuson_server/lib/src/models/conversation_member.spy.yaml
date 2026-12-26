@@ -1,0 +1,14 @@
+### Tracks per-student read state and unread count for a conversation.
+class: ConversationMember
+table: conversation_member
+fields:
+  conversationId: int, relation(parent=conversation)
+  studentId: int, relation(parent=student_profile)
+  unreadCount: int, default=0
+  lastReadAt: DateTime
+indexes:
+  conv_member_unique_idx:
+    fields: conversationId, studentId
+    unique: true
+  conv_member_student_idx:
+    fields: studentId

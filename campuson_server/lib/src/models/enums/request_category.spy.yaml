@@ -1,0 +1,12 @@
+enum: RequestCategory
+serialized: byName
+values:
+  - booksAndNotes
+  - electronics
+  - academicEquipment
+  - hostelEssentials
+  - furniture
+  - sports
+  - lostFound
+  - assistance
+  - other

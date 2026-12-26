@@ -1,0 +1,11 @@
+### A persistent chat message inside a conversation.
+class: Message
+table: message
+fields:
+  conversationId: int, relation(parent=conversation)
+  senderId: int, relation(parent=student_profile)
+  text: String
+  createdAt: DateTime
+indexes:
+  message_conv_created_idx:
+    fields: conversationId, createdAt

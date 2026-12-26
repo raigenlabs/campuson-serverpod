@@ -1,0 +1,6 @@
+### Conversation list item with other participant and unread count.
+class: ConversationSummary
+fields:
+  conversation: Conversation
+  otherStudent: PublicStudent
+  unreadCount: int

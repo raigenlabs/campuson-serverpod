@@ -1,0 +1,15 @@
+### Tracks verified membership of a student in a specific campus.
+class: CampusMembership
+table: campus_membership
+fields:
+  studentId: int, relation(parent=student_profile)
+  campusId: int, relation(parent=campus)
+  verificationStatus: VerificationStatus
+  verifiedDomain: String
+  joinedAt: DateTime
+indexes:
+  membership_student_campus_idx:
+    fields: studentId, campusId
+    unique: true
+  membership_campus_idx:
+    fields: campusId

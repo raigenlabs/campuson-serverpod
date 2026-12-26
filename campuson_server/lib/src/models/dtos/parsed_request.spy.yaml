@@ -1,0 +1,14 @@
+### Structured result from AI or deterministic natural-language request parsing.
+class: ParsedRequest
+fields:
+  title: String
+  description: String
+  category: RequestCategory
+  intent: RequestIntent
+  itemKeywords: List<String>
+  location: String?
+  urgency: UrgencyLevel
+  requiredInMinutes: int?
+  returnInMinutes: int?
+  usedAi: bool
+  confidenceNote: String

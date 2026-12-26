@@ -1,0 +1,71 @@
+emailIdp:
+  - startOtpLogin:
+  - verifyOtpLoginCode:
+  - finishOtpLogin:
+  - finishOtpRegistration:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+campus:
+  - listCampuses:
+  - joinCampus:
+  - getMyOnboardingStatus:
+lostFound:
+  - createPost:
+  - listPosts:
+  - updateStatus:
+  - findMatches:
+marketplace:
+  - createOffer:
+  - updateOffer:
+  - markUnavailable:
+  - listOffers:
+  - getOfferDetails:
+matching:
+  - getMatchesForRequest:
+  - getMyIncomingMatches:
+  - acceptMatch:
+  - declineMatch:
+messaging:
+  - openConversation:
+  - listConversations:
+  - getMessages:
+  - sendMessage:
+  - markConversationRead:
+  - subscribeConversation:
+notification:
+  - listNotifications:
+  - getUnreadCount:
+  - markAsRead:
+  - markAllAsRead:
+profile:
+  - getMyProfile:
+  - updateMyProfile:
+  - getPublicProfile:
+  - getCampusDirectory:
+  - getDashboard:
+realtime:
+  - subscribeCampusEvents:
+  - subscribeUserEvents:
+request:
+  - parseNaturalLanguage:
+  - createRequest:
+  - listRequests:
+  - getRequestDetails:
+  - cancelRequest:
+  - fulfillRequest:
+seed:
+  - seedDemoData:
+storage:
+  - getUploadDescription:
+  - verifyUpload:
+  - getPublicUrl:
+greeting:
+  - hello:

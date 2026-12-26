@@ -1,0 +1,30 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: campuson
+      POSTGRES_PASSWORD: "ElNc55-XdW_AbEO_rfkTJuroJzfJcCMY"
+    volumes:
+      - campuson_data:/var/lib/postgresql/data
+
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: campuson_test
+      POSTGRES_PASSWORD: "4wCuBHgKMqQw03XhGU1TEE5IUH3X9-Wa"
+    volumes:
+      - campuson_test_data:/var/lib/postgresql/data
+
+
+volumes:
+  campuson_data:
+  campuson_test_data:

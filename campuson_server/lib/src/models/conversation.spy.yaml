@@ -1,0 +1,19 @@
+### A one-to-one conversation between two verified students in the same campus.
+class: Conversation
+table: conversation
+fields:
+  campusId: int, relation(parent=campus)
+  participantOneId: int, relation(parent=student_profile)
+  participantTwoId: int, relation(parent=student_profile)
+  contextType: String?
+  contextEntityId: int?
+  contextTitle: String?
+  lastMessageText: String?
+  lastMessageAt: DateTime
+  createdAt: DateTime
+indexes:
+  conv_pair_idx:
+    fields: campusId, participantOneId, participantTwoId
+    unique: true
+  conv_last_msg_idx:
+    fields: lastMessageAt

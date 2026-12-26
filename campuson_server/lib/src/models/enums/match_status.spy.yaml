@@ -1,0 +1,8 @@
+enum: MatchStatus
+serialized: byName
+values:
+  - suggested
+  - accepted
+  - declined
+  - cancelled
+  - fulfilled

@@ -1,0 +1,6 @@
+### Request paired with creator info and active match count.
+class: RequestWithCreator
+fields:
+  request: CampusRequest
+  creator: PublicStudent
+  matchCount: int

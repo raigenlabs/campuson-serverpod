@@ -1,0 +1,10 @@
+enum: NotificationType
+serialized: byName
+values:
+  - newMatch
+  - requestAccepted
+  - newMessage
+  - requestFulfilled
+  - requestExpired
+  - listingInteraction
+  - lostFoundMatch

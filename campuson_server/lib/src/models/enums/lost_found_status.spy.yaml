@@ -1,0 +1,7 @@
+enum: LostFoundStatus
+serialized: byName
+values:
+  - lost
+  - found
+  - returned
+  - closed

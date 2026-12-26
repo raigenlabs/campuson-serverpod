@@ -1,0 +1,8 @@
+enum: RequestIntent
+serialized: byName
+values:
+  - borrow
+  - buy
+  - findResource
+  - lostItem
+  - assistance

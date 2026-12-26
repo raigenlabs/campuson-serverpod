@@ -1,0 +1,22 @@
+### A Lost & Found post within a campus.
+class: LostFoundPost
+table: lost_found_post
+fields:
+  campusId: int, relation(parent=campus)
+  creatorId: int, relation(parent=student_profile)
+  type: LostFoundType
+  title: String
+  description: String
+  location: String
+  occurredAt: DateTime
+  keywords: List<String>
+  imageUrl: String?
+  status: LostFoundStatus
+  isSeeded: bool, default=false
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  lost_found_campus_type_idx:
+    fields: campusId, type, status
+  lost_found_creator_idx:
+    fields: creatorId

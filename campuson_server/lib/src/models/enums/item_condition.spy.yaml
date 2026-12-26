@@ -1,0 +1,8 @@
+enum: ItemCondition
+serialized: byName
+values:
+  - brandNew
+  - likeNew
+  - good
+  - fair
+  - wellUsed

@@ -1,0 +1,7 @@
+enum: UrgencyLevel
+serialized: byName
+values:
+  - low
+  - medium
+  - high
+  - critical

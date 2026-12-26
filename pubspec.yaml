@@ -1,0 +1,11 @@
+name: _
+publish_to: none
+
+environment:
+  sdk: '^3.12.2'
+
+workspace:
+  - campuson_client
+  - campuson_server
+  - campuson_flutter
+

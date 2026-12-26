@@ -1,0 +1,7 @@
+### Lost & Found match candidate.
+class: LostFoundMatchResult
+fields:
+  post: LostFoundPost
+  creator: PublicStudent
+  score: double
+  reasons: List<String>

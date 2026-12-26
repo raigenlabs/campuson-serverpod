@@ -1,0 +1,5 @@
+### Marketplace offer paired with owner info.
+class: OfferWithOwner
+fields:
+  offer: MarketplaceOffer
+  owner: PublicStudent
